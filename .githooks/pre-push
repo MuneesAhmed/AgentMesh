@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+if [ -n "$(git status --porcelain)" ]; then
+    echo 'Push requires a clean audited tree.' >&2
+    exit 1
+fi
+python -B scripts/publication_gate.py
+gitleaks dir --redact=100 --no-banner .
+gitleaks git --log-opts=--all --redact=100 --no-banner .
+python -B verify_fallback_policy.py
+python -B -m unittest discover -s tests
+python -B verify_selective_ccr.py

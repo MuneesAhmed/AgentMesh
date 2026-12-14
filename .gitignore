@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+.venv/
+*.db
+*.db-wal
+*.db-shm
+*.log
+*.recovery
+*.dpapi
+*.partial
+*-results.json
+*.zip
+*.7z

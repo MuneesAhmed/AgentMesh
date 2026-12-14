@@ -1,0 +1,36 @@
+name: AgentMesh verification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Audit the tree and history
+        shell: bash
+        run: |
+          python3 -B scripts/publication_gate.py
+          release=https://github.com/gitleaks/gitleaks/releases/download/v8.30.1
+          audit_tools=$(mktemp -d)
+          archive=gitleaks_8.30.1_linux_x64.tar.gz
+          curl --fail --silent --show-error --location "$release/$archive" --output "$audit_tools/$archive"
+          curl --fail --silent --show-error --location "$release/gitleaks_8.30.1_checksums.txt" --output "$audit_tools/checksums.txt"
+          (cd "$audit_tools" && grep " $archive\$" checksums.txt | sha256sum --check --strict && tar -xzf "$archive" gitleaks)
+          "$audit_tools/gitleaks" dir --redact=100 --no-banner .
+          "$audit_tools/gitleaks" git --log-opts=--all --redact=100 --no-banner .
+      - name: Run offline tests
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install -r requirements-ccr.txt
+          .venv/bin/python -B verify_fallback_policy.py
+          .venv/bin/python -B -m unittest discover -s tests
+          .venv/bin/python -B verify_selective_ccr.py
