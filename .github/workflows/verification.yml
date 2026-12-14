@@ -30,7 +30,7 @@ jobs:
       - name: Run offline tests
         run: |
           python3 -m venv .venv
-          .venv/bin/python -m pip install -r requirements-ccr.txt
+          .venv/bin/python -m pip install -r requirements-ccr.txt -r requirements-monitoring.txt
           .venv/bin/python -B verify_fallback_policy.py
           .venv/bin/python -B -m unittest discover -s tests
           .venv/bin/python -B verify_selective_ccr.py

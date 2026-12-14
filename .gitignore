@@ -13,3 +13,9 @@ __pycache__/
 *-results.json
 *.zip
 *.7z
+*.age
+*.sqlite
+*.sqlite3
+*.vhdx
+*.tar
+*.tar.gz
